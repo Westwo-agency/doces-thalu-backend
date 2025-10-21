@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doces Thalu - Gestão de Eventos</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Cabeçalho -->
+    <header>
+        <div class="container header-content">
+            <img src="logo_thalu.jpg" alt="Doces Thalu Logo" class="logo">
+            <h1>Gestão de Eventos</h1>
+        </div>
+    </header>
+
+    <!-- Navegação de Abas -->
+    <nav class="tabs">
+        <div class="container">
+            <button class="tab-btn active" data-tab="eventos">Eventos</button>
+            <button class="tab-btn" data-tab="novo-evento">Novo Evento</button>
+            <button class="tab-btn" data-tab="registro-vendas">Registro de Vendas</button>
+        </div>
+    </nav>
+
+    <!-- Conteúdo Principal -->
+    <main class="container">
+        
+        <!-- Aba: Lista de Eventos -->
+        <section id="eventos-tab" class="tab-content active">
+            <h2>Eventos Salvos</h2>
+            <div id="eventos-lista" class="eventos-grid">
+                <!-- Eventos serão carregados aqui via JavaScript -->
+            </div>
+            <div id="eventos-vazio" class="empty-state">
+                <p>Nenhum evento cadastrado ainda.</p>
+                <p>Clique em "Novo Evento" para começar!</p>
+            </div>
+        </section>
+
+        <!-- Aba: Novo Evento -->
+        <section id="novo-evento-tab" class="tab-content">
+            <h2>Cadastrar Novo Evento</h2>
+            
+            <form id="form-evento" class="form-card">
+                <!-- Dados do Evento -->
+                <div class="form-section">
+                    <h3>📍 Dados do Evento</h3>
+                    
+                    <div class="form-group">
+                        <label for="nome-evento">Nome do Evento / Feira *</label>
+                        <input type="text" id="nome-evento" required placeholder="Ex: Feira de Doces da Praça">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endereco-evento">Endereço do Evento *</label>
+                        <input type="text" id="endereco-evento" required placeholder="Ex: Rua das Flores, 123, Centro">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endereco-partida">Endereço de Partida *</label>
+                        <input type="text" id="endereco-partida" required placeholder="Ex: Av. Principal, 456, Bairro">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="valor-combustivel">Valor do Combustível (R$/L) *</label>
+                            <input type="number" id="valor-combustivel" step="0.01" required placeholder="5.50">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="consumo-veiculo">Consumo do Veículo (km/L)</label>
+                            <input type="number" id="consumo-veiculo" step="0.1" value="10" placeholder="10">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="distancia-km">Distância (km) *</label>
+                        <input type="number" id="distancia-km" step="0.1" required placeholder="Ex: 15.5">
+                        <small>Informe a distância total (ida e volta)</small>
+                    </div>
+
+                    <div class="info-box" id="info-combustivel">
+                        <strong>Custo de Combustível:</strong> R$ <span id="custo-combustivel-calc">0.00</span>
+                    </div>
+                </div>
+
+                <!-- Custos Operacionais -->
+                <div class="form-section">
+                    <h3>💰 Custos Operacionais</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="num-ajudantes">Número de Ajudantes</label>
+                            <input type="number" id="num-ajudantes" min="0" value="0" placeholder="0">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="valor-ajudante">Valor por Ajudante (R$)</label>
+                            <input type="number" id="valor-ajudante" step="0.01" min="0" value="0" placeholder="0.00">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="custos-extras">Custos Extras (R$)</label>
+                        <input type="number" id="custos-extras" step="0.01" min="0" value="0" placeholder="0.00">
+                        <small>Ex: taxas, embalagens, etc.</small>
+                    </div>
+
+                    <div class="info-box" id="info-custos">
+                        <strong>Total de Custos:</strong> R$ <span id="total-custos-calc">0.00</span>
+                    </div>
+                </div>
+
+                <!-- Planejamento de Produtos -->
+                <div class="form-section">
+                    <h3>🍫 Planejamento de Produtos</h3>
+                    <p class="section-description">Informe a quantidade de cada produto que será levada para o evento.</p>
+                    
+                    <div id="produtos-planejamento" class="produtos-grid">
+                        <!-- Produtos serão carregados aqui via JavaScript -->
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Salvar Evento</button>
+                    <button type="button" class="btn btn-secondary" onclick="limparFormulario()">Limpar</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Aba: Registro de Vendas -->
+        <section id="registro-vendas-tab" class="tab-content">
+            <h2>Registro de Vendas</h2>
+            
+            <div id="selecao-evento">
+                <div class="form-group">
+                    <label for="select-evento">Selecione um Evento:</label>
+                    <select id="select-evento" class="form-select">
+                        <option value="">-- Escolha um evento --</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="vendas-form" class="form-card" style="display: none;">
+                <div class="evento-info">
+                    <h3 id="vendas-evento-nome"></h3>
+                    <p id="vendas-evento-detalhes"></p>
+                </div>
+
+                <div class="form-section">
+                    <h3>📦 Registro de Vendas e Sobras</h3>
+                    <p class="section-description">Informe a quantidade vendida de cada produto.</p>
+                    
+                    <div id="produtos-vendas" class="produtos-grid">
+                        <!-- Produtos serão carregados aqui via JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Resumo de Resultados -->
+                <div class="resultados-card">
+                    <h3>📊 Resumo Financeiro</h3>
+                    
+                    <div class="resultado-item">
+                        <span>Distância Total:</span>
+                        <strong id="resultado-distancia">0 km</strong>
+                    </div>
+                    
+                    <div class="resultado-item">
+                        <span>Custo de Combustível:</span>
+                        <strong id="resultado-combustivel">R$ 0.00</strong>
+                    </div>
+                    
+                    <div class="resultado-item">
+                        <span>Custo com Ajudantes:</span>
+                        <strong id="resultado-ajudantes">R$ 0.00</strong>
+                    </div>
+                    
+                    <div class="resultado-item">
+                        <span>Custos Extras:</span>
+                        <strong id="resultado-extras">R$ 0.00</strong>
+                    </div>
+                    
+                    <div class="resultado-item destaque">
+                        <span>Total de Custos:</span>
+                        <strong id="resultado-total-custos">R$ 0.00</strong>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="resultado-item">
+                        <span>Total de Vendas:</span>
+                        <strong id="resultado-vendas" class="text-success">R$ 0.00</strong>
+                    </div>
+                    
+                    <div class="resultado-item destaque-lucro">
+                        <span>Lucro Líquido:</span>
+                        <strong id="resultado-lucro">R$ 0.00</strong>
+                    </div>
+                </div>
+
+                <!-- Tabela Detalhada -->
+                <div class="form-section">
+                    <h3>📋 Detalhamento por Produto</h3>
+                    <div class="table-responsive">
+                        <table id="tabela-detalhamento">
+                            <thead>
+                                <tr>
+                                    <th>Produto</th>
+                                    <th>Preço</th>
+                                    <th>Levada</th>
+                                    <th>Vendida</th>
+                                    <th>Sobras</th>
+                                    <th>Receita</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabela-detalhamento-body">
+                                <!-- Linhas serão preenchidas via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-primary" onclick="salvarVendas()">Salvar Vendas</button>
+                    <button type="button" class="btn btn-success" onclick="gerarRelatorio()">Gerar Relatório</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Modal de Relatório -->
+    <div id="modal-relatorio" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="fecharRelatorio()">&times;</span>
+            <div id="relatorio-conteudo">
+                <!-- Conteúdo do relatório será gerado aqui -->
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="imprimirRelatorio()">Imprimir / Salvar PDF</button>
+                <button class="btn btn-secondary" onclick="fecharRelatorio()">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Detalhes do Evento -->
+    <div id="modal-evento" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="fecharDetalhesEvento()">&times;</span>
+            <div id="evento-detalhes-conteudo">
+                <!-- Conteúdo será gerado aqui -->
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-danger" onclick="excluirEvento()">Excluir Evento</button>
+                <button class="btn btn-secondary" onclick="fecharDetalhesEvento()">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 Doces Thalu - Todos os direitos reservados</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
